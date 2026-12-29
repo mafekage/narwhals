@@ -41,6 +41,19 @@ def test_expr_is_in_empty_list(constructor: Constructor) -> None:
     assert_equal_data(result, expected)
 
 
+def test_expr_is_in_empty_list_with_null(constructor: Constructor) -> None:
+    df = nw.from_native(constructor({"a": [1, None, 2]}))
+    result = df.select(nw.col("a").is_in([]))
+
+    expected: dict[str, list[Any]]
+    if any(constructor is c for c in NON_NULLABLE_CONSTRUCTORS):
+        expected = {"a": [False, False, False]}
+    else:
+        expected = {"a": [False, None, False]}
+
+    assert_equal_data(result, expected)
+
+
 def test_ser_is_in(constructor_eager: ConstructorEager) -> None:
     ser = nw.from_native(constructor_eager(data), eager_only=True)["a"]
     result = {"a": ser.is_in([4, 5])}
